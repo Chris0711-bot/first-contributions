@@ -1,0 +1,15 @@
+{
+  "level": 3,
+  "use": "personal",
+  "core": "current time in Germany and current time in Riyadh, side by side, both named; hours of difference; day or night there",
+  "asked": "",
+  "theme": false,
+  "build": "weather",
+  "things": ["sun and moon over the desert", "palm tree", "airport clock row", "24 hour lane", "time zone stripes on a map", "door plate with city name"],
+  "ideas": [
+    {"name": "Two skies", "body": "two flat bands, each in the color of the sky at that place now, with a flat sun or moon disc", "holds": "each band holds one place and its time, disc height is the hour of the day", "detail": "no clouds, no skyline", "own": true, "ground": "#1F5FBF #0E2A5C #FFFFFF #FFD25A, dark twin #0C2348 #081630", "type": "rounded", "rows": "place name over large time", "fit": 5},
+    {"name": "Day lane", "body": "one 24 hour lane, light by day and dark by night, with a pin for each place", "holds": "pin place is the local hour, times stand above", "detail": "no hour ticks but 0, 6, 12, 18", "own": false, "ground": "#0F6B5C #0A4A40 #FFFFFF #FFC95C, dark twin #08352E", "type": "default", "rows": "name left, time right", "fit": 4},
+    {"name": "Zone stripes", "body": "three upright stripes like time zones on a map, Germany at the left, Riyadh at the right", "holds": "outer stripes hold the times, the stripes between count the hours apart", "detail": "no map outline", "own": false, "ground": "#E4572E #B93A17 #FFFFFF #FFE3D6, dark twin #5E1D0B", "type": "default", "rows": "time over place name", "fit": 4},
+    {"name": "Quiet pair", "body": "white card, ink and gray text, one green for the sun or moon icon", "holds": "two equal columns with name, time and date", "detail": "no shapes but one thin divider", "own": false, "ground": "#FFFFFF #16181D #6B7280 #0B7A4B, dark twin #15171C", "type": "default", "rows": "name left, time right", "fit": 4, "calm": true}
+  ]
+}

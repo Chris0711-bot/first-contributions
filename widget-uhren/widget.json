@@ -1,0 +1,21 @@
+{"skill": "f578aba9.48a0b2d0", "harness": "1.3", 
+  "name": "Deutschland und Riad",
+  "prompt": "Bau mir ein Widget mit dem ich deutsche Zeit und Riad Zeit sehe für mein Handy",
+  "look": {
+    "level": 3,
+    "style": "Quiet pair",
+    "idea": "What time it is in Germany and Riyadh",
+    "hero": "The two live times side by side",
+    "archetype": "number",
+    "palette": "white card, ink and gray, one green for sun, moon and daylight",
+    "type": "rounded"
+  },
+  "hosts": [],
+  "location": false,
+  "settings": [],
+  "connector": null,
+  "updates": [
+    {"kind": "clock", "origin": "inferred", "every": "second"},
+    {"kind": "clock", "origin": "inferred", "every": 30}
+  ]
+}
