@@ -1,7 +1,9 @@
-// Zwei Uhren: Deutschland und Riad. Die Uhrzeiten laufen live, Datum, Sonne und Marken folgen timeline().
+// Zwei Uhren: Deutschland und Riad. Die Uhrzeiten laufen live, Datum, Sonne und Mond folgen timeline().
 const FULL = { maxWidth: "infinity", maxHeight: "infinity" }, LEFT = { maxWidth: "infinity", frameAlign: "leading" };
 const GROUND = { light: "#FFFFFF", dark: "#15171C" }, INK = { light: "#16181D", dark: "#F1F3F5" }, GRAY = { light: "#16181DB3", dark: "#F1F3F5B3" };
 const GREEN = { light: "#0B7A4B", dark: "#3FCB8B" }, TRACK = { light: "#16181D2E", dark: "#F1F3F533" };
+// Kleine Groesse: der Verlauf des Hintergrundbilds oben links auf dem Home-Bildschirm, damit das Widget dort durchsichtig wirkt. Oben etwas dunkler, weil iOS dort einen Schimmer darueberlegt.
+const WALL = { linear: ["#000000", "#010200", "#020402", "#050605", "#0A0A08", "#131311", "#1D1C19", "#24221D"], from: "top", to: "bottom" };
 const HOUR = 3600000, DAY = 86400000;
 
 // Sommerzeit in Deutschland: letzter Sonntag im Maerz bis letzter Sonntag im Oktober, je 1:00 UTC. Riad: immer UTC+3.
@@ -31,41 +33,30 @@ const sunOf = (p, now) => {
 const t = (s, font, weight = "regular", o = {}) => Text(String(s), { font, weight, color: INK, lineLimit: 1, ...o });
 const soft = (s, font = 15, o = {}) => t(s, font, "regular", { color: GRAY, ...o });
 const live = (ctx, p, font, o = {}) => t(clock(ctx, local(p, ctx.now)), font, "bold", { liveClock: p.zone, minScale: 0.7, accentable: true, ...o });
-const sky = (p, now, font = 17) => { const day = sunOf(p, now).day; return Icon(day ? "sun" : "moon", { font, style: "fill", color: GREEN, label: day ? "Tag" : "Nacht" }); };
+const sky = (p, now, color = GREEN, font = 17) => { const day = sunOf(p, now).day; return Icon(day ? "sun" : "moon", { font, style: "fill", color, label: day ? "Tag" : "Nacht" }); };
 
 // Ein Ort: Name mit Sonne oder Mond, Uhrzeit, Datum.
 const place = (ctx, p, small) => VStack({ align: "leading", spacing: small ? 0 : 4, ...LEFT },
-  HStack({ spacing: 6, height: 20 }, soft(p.name, small ? 13 : 15), sky(p, ctx.now), p === SA ? t("+" + ahead(ctx.now) + " Std.", small ? 13 : 15, "semibold", { fixedSize: true }) : null),
-  live(ctx, p, small || ctx.units.hours === 12 ? 28 : 34, LEFT),
+  HStack({ spacing: 6, height: 20 }, soft(p.name, small ? 13 : 15, small ? { color: GRAY.dark } : {}), sky(p, ctx.now, small ? GREEN.dark : GREEN),
+    p === SA ? t("+" + ahead(ctx.now) + " Std.", small ? 13 : 15, "semibold", { fixedSize: true, color: small ? INK.dark : INK }) : null),
+  live(ctx, p, small || ctx.units.hours === 12 ? 28 : 34, { ...LEFT, color: small ? INK.dark : INK }),
   small ? null : soft(dateOf(p, ctx.now)));
 const pair = ctx => HStack({ spacing: 16, height: 91 }, place(ctx, DE), Rectangle({ fill: TRACK, width: 1, maxHeight: "infinity" }), place(ctx, SA));
 
-// Tageslicht auf 24 Stunden Ortszeit, die Marke steht auf jetzt.
-const bar = (ctx, p, w, h = 10) => {
-  const s = sunOf(p, ctx.now), x = n => n / 24 * w;
-  return ZStack({ align: "leading", width: w, height: h + 8, label: "Tageslicht in " + p.name },
-    Capsule({ fill: TRACK, width: w, height: h }),
-    Capsule({ fill: GREEN, width: x(s.set - s.rise), height: h, offset: { x: x(s.rise) } }),
-    Capsule({ fill: INK, width: 4, height: h + 8, offset: { x: Math.min(w - 4, Math.max(0, x(s.at) - 2)) } }));
+// Sonnenaufgang und -untergang an beiden Orten, nur als Text.
+const lane = (ctx, p, w, h) => {
+  const s = sunOf(p, ctx.now), hm = x => clock(ctx, Math.round(x * 60) * 60000);
+  return HStack({ spacing: 8, width: w, height: h }, soft(p.name, 15, LEFT), t(hm(s.rise) + " – " + hm(s.set), 15, "semibold", { fixedSize: true }));
 };
-const lane = (ctx, p, w) => {
-  const s = sunOf(p, ctx.now), hm = h => clock(ctx, Math.round(h * 60) * 60000);
-  return VStack({ align: "leading", spacing: 6 },
-    HStack({ spacing: 8, width: w }, t(p.name, 15, "semibold", LEFT), soft(hm(s.rise) + " – " + hm(s.set), 15, { fixedSize: true })),
-    bar(ctx, p, w));
-};
-const daylight = (ctx, w) => VStack({ align: "leading", spacing: 10, width: w },
-  t("Tageslicht", 17, "semibold"), lane(ctx, DE, w), lane(ctx, SA, w),
-  HStack({ spacing: 0, width: w }, [0, 6, 12, 18, 24].map((h, i) => [i ? Spacer({ minLength: 0 }) : null, soft(h, 13)])));
+const daylight = (ctx, w, h) => VStack({ align: "leading", spacing: 0, width: w }, t("Tageslicht", 15, "semibold", { height: 24 }), lane(ctx, DE, w, h), lane(ctx, SA, w, h));
 const change = now => { const at = changes(now).find(c => c > now); return soft("Ab " + say(at, "change", { day: "numeric", month: "long" }) + ": " + hours(ahead(at + HOUR)) + " Unterschied", 15, LEFT); };
-const main = (ctx, w) => VStack({ align: "leading", spacing: 0, width: w, height: 318 },
-  pair(ctx), Spacer({ minLength: 8 }), daylight(ctx, w), Spacer({ minLength: 8 }), change(ctx.now));
 
 // Umrechnung: volle Stunden in Deutschland und was es dann in Riad ist.
 const table = (ctx, list, rowH, w) => {
   const row = (a, b, h, head) => HStack({ spacing: 16, height: h, width: w }, (head ? t(a, 15, "semibold", LEFT) : soft(a, 15, LEFT)), t(b, 15, "semibold", LEFT));
   return VStack({ spacing: 0 }, row(DE.name, SA.name, 24, true), list.map(h => row(clock(ctx, h * HOUR), clock(ctx, (h + ahead(ctx.now)) * HOUR), rowH)));
 };
+const gap = () => Spacer({ minLength: 6 });
 
 widget = {
   layout: 2,
@@ -74,11 +65,16 @@ widget = {
   timeline(ctx) { const step = HOUR / 2, next = Math.floor(ctx.now / step + 1) * step; return Array.from({ length: 17 }, (_, i) => ({ at: next + i * step, state: {} })); },
   render(ctx) {
     const f = ctx.family, W = ctx.width - 40, root = { containerBackground: { linear: [GROUND, GROUND] }, tint: GREEN, color: INK, design: "rounded", padding: 4, spacing: 0, align: "leading", ...FULL };
-    if (f === "small") return VStack(root, place(ctx, DE, true), Spacer({ minLength: 4 }), place(ctx, SA, true));
-    if (f === "medium") return VStack(root, pair(ctx), Spacer({ minLength: 4 }), HStack({ spacing: 33 }, [DE, SA].map(p => bar(ctx, p, (W - 33) / 2, 16))));
-    if (f === "large") return VStack(root, main(ctx, W));
-    if (f === "extraWide") { const w = (W - 32) / 2; return HStack({ ...root, align: "top", spacing: 32 }, main(ctx, w), table(ctx, [6, 8, 10, 12, 14, 16, 18, 20], 36, w)); }
-    return VStack(root, main(ctx, W), Spacer({ minLength: 12 }), table(ctx, [8, 11, 14, 17, 20], 32, W));
+    if (f === "small") return VStack({ ...root, containerBackground: WALL, tint: GREEN.dark, color: INK.dark }, place(ctx, DE, true), Spacer({ minLength: 4 }), place(ctx, SA, true));
+    if (f === "medium") return VStack(root, pair(ctx));
+    if (f === "large") return VStack(root, pair(ctx), gap(), table(ctx, [8, 14, 20], 26, W), gap(), daylight(ctx, W, 24), gap(), change(ctx.now));
+    if (f === "extraWide") {
+      const w = (W - 32) / 2;
+      return HStack({ ...root, align: "top", spacing: 32 },
+        VStack({ align: "leading", spacing: 0, width: w, height: 318 }, pair(ctx), gap(), daylight(ctx, w, 36), gap(), change(ctx.now)),
+        table(ctx, [6, 8, 10, 12, 14, 16, 18, 20], 36, w));
+    }
+    return VStack(root, pair(ctx), gap(), table(ctx, [6, 8, 10, 12, 14, 16, 18, 20], 30, W), gap(), daylight(ctx, W, 26), gap(), change(ctx.now));
   },
   extraWide: ctx => widget.render(ctx),
   lockScreen: {

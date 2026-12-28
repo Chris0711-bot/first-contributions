@@ -1,8 +1,9 @@
 {
   "level": 3,
+  "ownLook": true,
   "use": "personal",
   "core": "current time in Germany and current time in Riyadh, side by side, both named; hours of difference; day or night there",
-  "asked": "",
+  "asked": "no green daylight bar; only the widget clear, see-through",
   "theme": false,
   "build": "weather",
   "things": ["sun and moon over the desert", "palm tree", "airport clock row", "24 hour lane", "time zone stripes on a map", "door plate with city name"],
